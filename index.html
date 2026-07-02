@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomía Humana 3D Interactiva</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#eef5ff;
+overflow-x:hidden;
+}
+
+header{
+background:linear-gradient(90deg,#0f3460,#16213e);
+color:white;
+padding:20px;
+text-align:center;
+box-shadow:0 3px 15px rgba(0,0,0,.2);
+}
+
+header h1{
+font-size:2.5rem;
+}
+
+header p{
+margin-top:10px;
+opacity:.9;
+}
+
+main{
+display:flex;
+min-height:calc(100vh - 100px);
+}
+
+/* MENU LATERAL */
+.sidebar{
+width:300px;
+background:white;
+padding:20px;
+overflow-y:auto;
+box-shadow:3px 0 15px rgba(0,0,0,.1);
+}
+
+.sidebar h2{
+color:#0f3460;
+margin-bottom:15px;
+}
+
+.menu-btn{
+width:100%;
+padding:12px;
+margin-bottom:10px;
+border:none;
+border-radius:10px;
+background:#0f3460;
+color:white;
+cursor:pointer;
+transition:.3s;
+font-size:15px;
+}
+
+.menu-btn:hover{
+transform:translateX(5px);
+background:#95f4b0;
+color: #0f3460;
+}
+
+/* AREA CENTRAL DEL VISOR */
+.viewer{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:30px;
+}
+
+/* Contenedor relativo estricto para que todo encaje sobre la imagen */
+.modelo{
+position:relative;
+display:inline-block;
+max-width:450px; /* Tamaño ideal para mantener proporciones */
+width:100%;
+}
+
+.modelo img{
+width:100%;
+height:auto;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,0,0,.2);
+display: block;
+}
+
+/* PUNTOS INTERACTIVOS */
+.punto{
+position:absolute;
+width:22px;
+height:22px;
+border-radius:50%;
+background:#ff0000;
+border:none;
+cursor:pointer;
+box-shadow:0 0 20px red;
+animation:pulse 1.5s infinite;
+z-index:10;
+}
+
+@keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(1);}
+}
+
+/* CAPA DE REGIONES (LÍNEAS Y TEXTOS) */
+.regiones-overlay {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+pointer-events: none; /* No bloquea los clics */
+display: none; /* Oculto por defecto */
+z-index: 5;
+}
+
+.linea-svg {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+}
+
+.etiqueta-region {
+position: absolute;
+background: rgba(15, 52, 96, 0.95);
+color: white;
+padding: 5px 10px;
+border-radius: 5px;
+font-size: 12px;
+font-weight: bold;
+box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+transform: translateY(-50%);
+white-space: nowrap;
+}
+
+/* PANEL DE DETALLES (DERECHA) */
+.info{
+width:400px;
+background:white;
+padding:25px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+box-shadow:-3px 0 15px rgba(0,0,0,.1);
+}
+
+.contenido-info h2{
+color:#0f3460;
+margin-bottom:15px;
+}
+
+.contenido-info ul{
+margin-left:20px;
+line-height:1.8;
+margin-bottom: 20px;
+}
+
+.contenido-info p{
+line-height:1.7;
+margin-bottom: 20px;
+}
+
+.contador{
+padding:15px;
+background:#dbeafe;
+border-radius:10px;
+font-weight:bold;
+color: #0f3460;
+margin-top: auto;
+}
+
+footer{
+text-align:center;
+padding:15px;
+background:#0f3460;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🧬 Anatomía Humana Interactiva</h1>
+<p>Explora cada sistema del cuerpo humano haciendo clic en la imagen o en los botones.</p>
+</header>
+
+<main>
+
+<div class="sidebar">
+<h2>Sistemas</h2>
+<button class="menu-btn" onclick="mostrar('oseo')">🦴 Sistema Óseo</button>
+<button class="menu-btn" onclick="mostrar('muscular')">💪 Sistema Muscular</button>
+<button class="menu-btn" onclick="mostrar('circulatorio')">❤️ Sistema Circulatorio</button>
+<button class="menu-btn" onclick="mostrar('respiratorio')">🫁 Sistema Respiratorio</button>
+<button class="menu-btn" onclick="mostrar('digestivo')">🍽️ Sistema Digestivo</button>
+<button class="menu-btn" onclick="mostrar('nervioso')">🧠 Sistema Nervioso</button>
+<button class="menu-btn" onclick="mostrar('endocrino')">🧪 Sistema Endocrino</button>
+<button class="menu-btn" onclick="mostrar('urinario')">💧 Sistema Urinario</button>
+<button class="menu-btn" onclick="mostrar('reproductor')">👶 Sistema Reproductor</button>
+<button class="menu-btn" onclick="mostrar('inmunologico')">🛡️ Sistema Inmunológico</button>
+<button class="menu-btn" onclick="mostrar('regiones')">📍 Regiones Corporales</button>
+</div>
+
+<div class="viewer">
+<div class="modelo">
+<!-- Línea corregida con el enlace de la imagen -->
+<img src="C:\Users\Hp\OneDrive\Desktop\WhatsApp Image 2026-06-05 at 4.34.01 PM.jpeg" alt="Sistema muscular humano">
+
+<button class="punto" style="top:2%;left:47%" onclick="mostrar('nervioso')"></button>
+<button class="punto" style="top:12%;left:47%" onclick="mostrar('endocrino')"></button>
+<button class="punto" style="top:23%;left:52%" onclick="mostrar('respiratorio')"></button>
+<button class="punto" style="top:25%;left:46%" onclick="mostrar('circulatorio')"></button>
+<button class="punto" style="top:40%;left:39%" onclick="mostrar('oseo')"></button>
+<button class="punto" style="top:20%;left:25%" onclick="mostrar('muscular')"></button>
+<button class="punto" style="top:37%;left:47%" onclick="mostrar('digestivo')"></button>
+<button class="punto" style="top:46%;left:44%" onclick="mostrar('urinario')"></button>
+<button class="punto" style="top:50%;left:44%" onclick="mostrar('reproductor')"></button>
+<button class="punto" style="top:37%;left:20%" onclick="mostrar('inmunologico')"></button>
+
+<div class="regiones-overlay" id="regionesOverlay">
+    <svg class="linea-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line x1="-10" y1="4" x2="47" y2="4" stroke="white" stroke-width="0.8" stroke-dasharray="2"/>
+        <line x1="110" y1="14" x2="47" y2="14" stroke="white" stroke-width="0.8" stroke-dasharray="2"/>
+        <line x1="-10" y1="35" x2="45" y2="35" stroke="white" stroke-width="0.8" stroke-dasharray="2"/>
+        <line x1="110" y1="42" x2="60" y2="35" stroke="white" stroke-width="0.8" stroke-dasharray="2"/>
+        <line x1="-10" y1="75" x2="44" y2="75" stroke="white" stroke-width="0.8" stroke-dasharray="2"/>
+    </svg>
+
+    <div class="etiqueta-region" style="top: 4%; left: -32%;">Cabeza</div>
+    <div class="etiqueta-region" style="top: 14%; left: 112%;">Cuello</div>
+    <div class="etiqueta-region" style="top: 35%; left: -32%;">Tronco</div>
+    <div class="etiqueta-region" style="top: 42%; left: 112%;">Ext. Superiores</div>
+    <div class="etiqueta-region" style="top: 75%; left: -42%;">Ext. Inferiores</div>
+</div>
+
+</div>
+</div>
+
+<div class="info">
+<div id="dinamico" class="contenido-info">
+    <h2>Bienvenido</h2>
+    <p>Haz clic en los puntos rojos o en el menú lateral para conocer los sistemas del cuerpo humano.</p>
+</div>
+<div class="contador">
+    Sistemas explorados: <span id="contador">0</span>/11
+</div>
+</div>
+
+</main>
+
+<footer>
+Anatomía Humana Educativa © 2026
+</footer>
+
+<script>
+let visitados=new Set();
+
+const datos={
+oseo:`<h2>🦴 Sistema Óseo</h2>
+<ul>
+<li>Formado por 206 huesos.</li>
+<li>Da soporte al cuerpo.</li>
+<li>Protege cerebro y corazón.</li>
+<li>Permite el movimiento junto a los músculos.</li>
+</ul>`,
+
+muscular:`<h2>💪 Sistema Muscular</h2>
+<ul>
+<li>Más de 600 músculos.</li>
+<li>Permite el movimiento.</li>
+<li>Mantiene la postura.</li>
+<li>Produce calor.</li>
+</ul>`,
+
+circulatorio:`<h2>❤️ Sistema Circulatorio</h2>
+<ul>
+<li>Corazón, sangre y vasos sanguíneos.</li>
+<li>Transporta oxígeno y nutrientes.</li>
+<li>Llega a todas las células.</li>
+</ul>`,
+
+respiratorio:`<h2>🫁 Sistema Respiratorio</h2>
+<ul>
+<li>Nariz, tráquea, bronquios y pulmones.</li>
+<li>Obtiene oxígeno.</li>
+<li>Elimina dióxido de carbono.</li>
+</ul>`,
+
+digestivo:`<h2>🍽️ Sistema Digestivo</h2>
+<ul>
+<li>Boca, esófago, estómago e intestinos.</li>
+<li>Incluye hígado y páncreas.</li>
+<li>Absorbe nutrientes.</li>
+</ul>`,
+
+nervioso:`<h2>🧠 Sistema Nervioso</h2>
+<ul>
+<li>Cerebro, médula espinal y nervios.</li>
+<li>Controla todo el organismo.</li>
+</ul>`,
+
+endocrino:`<h2>🧪 Sistema Endocrino</h2>
+<ul>
+<li>Produce hormonas.</li>
+<li>Regula crecimiento y metabolismo.</li>
+</ul>`,
+
+urinario:`<h2>💧 Sistema Urinario</h2>
+<ul>
+<li>Riñones, uréteres, vejiga y uretra.</li>
+<li>Elimina desechos.</li>
+</ul>`,
+
+reproductor:`<h2>👶 Sistema Reproductor</h2>
+<ul>
+<li>Permite la reproducción humana.</li>
+<li>Diferente en hombres y mujeres.</li>
+</ul>`,
+
+inmunologico:`<h2>🛡️ Sistema Inmunológico</h2>
+<ul>
+<li>Defiende contra enfermedades.</li>
+<li>Combate infecciones.</li>
+</ul>`,
+
+regiones:`<h2>📍 Regiones del Cuerpo</h2>
+<ul>
+<li>Cabeza</li>
+<li>Cuello</li>
+<li>Tronco (tórax, abdomen y pelvis)</li>
+<li>Extremidades superiores</li>
+<li>Extremidades inferiores</li>
+</ul>`
+};
+
+function mostrar(nombre){
+    visitados.add(nombre);
+    document.getElementById("contador").textContent = visitados.size;
+
+    document.getElementById("dinamico").innerHTML = datos[nombre];
+
+    const overlay = document.getElementById("regionesOverlay");
+    const puntos = document.querySelectorAll(".punto");
+
+    if (nombre === 'regiones') {
+        overlay.style.display = "block"; 
+        puntos.forEach(p => p.style.display = "none");
+    } else {
+        overlay.style.display = "none";  
+        puntos.forEach(p => p.style.display = "block");
+    }
+}
+</script>
+
+</body>
+</html>
